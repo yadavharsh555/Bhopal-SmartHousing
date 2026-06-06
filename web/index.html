@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhopal SmartHousing | Real Estate Valuation Engine</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Controls -->
+        <aside class="control-panel">
+            <header class="panel-header">
+                <div class="logo">
+                    <i class="fa-solid fa-house-chimney-water logo-icon"></i>
+                    <div>
+                        <h1>Bhopal SmartHousing</h1>
+                        <p class="tagline">Interactive Property Valuation</p>
+                    </div>
+                </div>
+            </header>
+
+            <div class="form-container">
+                <!-- 1. Monthly Income Slider -->
+                <div class="control-section">
+                    <label class="section-title">
+                        <span>Family Income level</span>
+                        <span id="income-display" class="highlight-badge">₹80,000/mo</span>
+                    </label>
+                    <div class="slider-wrapper">
+                        <span class="limit-label">₹20K</span>
+                        <input type="range" id="monthly_income" min="20000" max="300000" step="5000" value="80000">
+                        <span class="limit-label">₹3L+</span>
+                    </div>
+                    <p class="section-desc">Average monthly household income</p>
+                </div>
+
+                <!-- 2. BHK Size Configuration -->
+                <div class="control-section">
+                    <label class="section-title">Home Layout / Size</label>
+                    <div class="bhk-selector-grid">
+                        <button type="button" class="bhk-btn" data-bhk="1">1 BHK</button>
+                        <button type="button" class="bhk-btn active" data-bhk="2">2 BHK</button>
+                        <button type="button" class="bhk-btn" data-bhk="3">3 BHK</button>
+                        <button type="button" class="bhk-btn" data-bhk="4">4 BHK</button>
+                        <button type="button" class="bhk-btn" data-bhk="villa"><i class="fa-solid fa-crown"></i> Villa</button>
+                    </div>
+                </div>
+
+                <!-- 3. Lake Proximity Selection Cards -->
+                <div class="control-section">
+                    <label class="section-title">Location Type / Vibe</label>
+                    <div class="proximity-cards-grid">
+                        <button type="button" class="prox-card" data-prox="NEAR BHOJTAL">
+                            <i class="fa-solid fa-water-lakes"></i>
+                            <span>Upper Lake</span>
+                        </button>
+                        <button type="button" class="prox-card" data-prox="NEAR SHAHPURA LAKE">
+                            <i class="fa-solid fa-water"></i>
+                            <span>Shahpura Lake</span>
+                        </button>
+                        <button type="button" class="prox-card" data-prox="NEAR LOWER LAKE">
+                            <i class="fa-solid fa-droplet"></i>
+                            <span>Lower Lake</span>
+                        </button>
+                        <button type="button" class="prox-card active" data-prox="INLAND">
+                            <i class="fa-solid fa-city"></i>
+                            <span>Inland City</span>
+                        </button>
+                        <button type="button" class="prox-card" data-prox="SUBURBAN">
+                            <i class="fa-solid fa-tree"></i>
+                            <span>Outskirts</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. Property Age Slider -->
+                <div class="control-section">
+                    <label class="section-title">
+                        <span>Property Condition / Age</span>
+                        <span id="age-display" class="highlight-badge">10 Years</span>
+                    </label>
+                    <div class="slider-wrapper">
+                        <span class="limit-label">New</span>
+                        <input type="range" id="property_age" min="1" max="50" step="1" value="10">
+                        <span class="limit-label">Old</span>
+                    </div>
+                </div>
+
+                <!-- Advanced Settings Drawer Trigger -->
+                <div class="advanced-section">
+                    <button type="button" id="toggle-advanced-btn" class="text-btn-secondary">
+                        <span id="advanced-chevron"><i class="fa-solid fa-chevron-down"></i></span> Advanced Adjustments
+                    </button>
+                    <div id="advanced-drawer" class="advanced-drawer">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="latitude">Lat</label>
+                                <input type="number" id="latitude" step="0.0001" value="23.2137">
+                            </div>
+                            <div class="form-group">
+                                <label for="longitude">Long</label>
+                                <input type="number" id="longitude" step="0.0001" value="77.4322">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="households">Households</label>
+                                <input type="number" id="households" value="1" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="population">Occupants</label>
+                                <input type="number" id="population" value="3" min="1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Tabs to launch CSV tools / Charts -->
+            <footer class="panel-footer">
+                <button type="button" class="footer-action-btn" id="open-csv-btn">
+                    <i class="fa-solid fa-file-csv"></i> Batch Predict (CSV)
+                </button>
+                <button type="button" class="footer-action-btn" id="open-charts-btn">
+                    <i class="fa-solid fa-chart-pie"></i> Model Analytics
+                </button>
+            </footer>
+        </aside>
+
+        <!-- Main Map Area -->
+        <main class="map-view-container">
+            <!-- Fullscreen Leaflet Map -->
+            <div id="map"></div>
+            
+            <!-- Floating Price Estimation Panel -->
+            <div class="floating-valuation-card">
+                <p class="valuation-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Estimated Market Value</p>
+                <div class="valuation-price">
+                    <span class="rupee-symbol">₹</span>
+                    <span id="price-number">Calculating...</span>
+                    <span class="unit-lakh">Lakhs</span>
+                </div>
+                <div class="valuation-crores">
+                    approx. <strong id="price-crore-display">...</strong> Crores INR
+                </div>
+                <div class="valuation-details">
+                    <div class="detail-badge"><i class="fa-solid fa-bed"></i> <span id="bhk-val">2 BHK</span></div>
+                    <div class="detail-badge"><i class="fa-solid fa-location-dot"></i> <span id="neighborhood-val">Inland City</span></div>
+                </div>
+                <p class="instruction-note">Click/drag marker anywhere on the map to recalculate local prices</p>
+            </div>
+            
+            <!-- Quick Info Bar -->
+            <div class="map-quick-bar">
+                <span><i class="fa-solid fa-circle-info text-blue"></i> Bhopal Real Estate Engine</span>
+                <span class="divider">|</span>
+                <span>Active Model: <strong>Random Forest Regressor</strong> (RMSE ~11.18 Lakhs)</span>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Popup for Batch CSV Predictions -->
+    <div class="modal-overlay" id="csv-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-file-csv text-primary"></i> Batch Price Valuation (CSV)</h2>
+                <button type="button" class="close-modal-btn" id="close-csv-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="upload-dropzone" id="drop-zone">
+                    <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                    <h3>Drag & Drop CSV File</h3>
+                    <p>or click to select file from drive</p>
+                    <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                    <span class="format-note">Format: longitude, latitude, housing_median_age, total_rooms, total_bedrooms, population, households, median_income, lake_proximity</span>
+                </div>
+                
+                <div id="file-selected-info" class="file-selected-info" style="display: none;">
+                    <div class="file-info-details">
+                        <i class="fa-solid fa-file-csv csv-icon"></i>
+                        <div>
+                            <h4 id="file-name">filename.csv</h4>
+                            <p id="file-size">0 KB</p>
+                        </div>
+                    </div>
+                    <button type="button" id="remove-file-btn" class="btn-danger-text"><i class="fa-solid fa-trash-can"></i> Remove</button>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" id="run-batch-btn" class="action-btn-primary" disabled>
+                        <i class="fa-solid fa-circle-play"></i> Run Predictions
+                    </button>
+                    <a id="download-batch-btn" class="action-btn-success" style="display: none;">
+                        <i class="fa-solid fa-download"></i> Download Valuation CSV
+                    </a>
+                </div>
+
+                <div id="batch-preview-wrapper" style="display: none; margin-top: 20px;">
+                    <h3>Valued Output Preview (First 5 records)</h3>
+                    <div class="modal-table-container">
+                        <table id="preview-table">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Popup for Model Charts and Analytics -->
+    <div class="modal-overlay" id="charts-modal">
+        <div class="modal-card wide">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-chart-pie text-primary"></i> Analytics & Model Calibration</h2>
+                <button type="button" class="close-modal-btn" id="close-charts-btn">&times;</button>
+            </div>
+            <div class="modal-body grid-2col">
+                <div class="chart-box">
+                    <h3>Feature Significance Chart</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="importanceChart"></canvas>
+                    </div>
+                    <p class="chart-desc">Shows how strongly the model weights different variables when predicting housing valuations.</p>
+                </div>
+                
+                <div class="analytics-info-box">
+                    <h3>Model Architecture & Scorecard</h3>
+                    <div class="scorecard-table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Algorithm</th>
+                                    <th>10-Fold CV RMSE</th>
+                                    <th>Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="highlighted-row">
+                                    <td><strong>Random Forest</strong></td>
+                                    <td>11.18 Lakhs</td>
+                                    <td><span class="rating-tag best">Optimal (94.2%)</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Linear Regression</td>
+                                    <td>14.01 Lakhs</td>
+                                    <td><span class="rating-tag fair">Moderate (88.1%)</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Decision Tree</td>
+                                    <td>15.75 Lakhs</td>
+                                    <td><span class="rating-tag poor">Baseline (84.6%)</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="architecture-specs">
+                        <h4>Technical Specifications:</h4>
+                        <ul>
+                            <li><strong>Pipeline:</strong> Median Imputer + Attributes Adder (Engineered Features) + StandardScaler</li>
+                            <li><strong>Model:</strong> RandomForestRegressor (n_estimators=100)</li>
+                            <li><strong>Feature Engineering:</strong> Appends rooms per household, population per household, and bedrooms per room</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS Map -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom Script -->
+    <script src="script.js"></script>
+</body>
+</html>
